@@ -72,7 +72,11 @@ export default function Home() {
     setSavedChats(saved); save('sc-saved', saved);
     if (!localStorage.getItem('sc-client-id')) save('sc-client-id', uid());
 
-    const socket = io();
+    // Split hosting: frontend on Vercel, Socket.IO server on Render.
+    // Set NEXT_PUBLIC_SOCKET_URL in Vercel to the Render service URL;
+    // unset = same-origin (local dev / single-host deploy unchanged).
+    const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL;
+    const socket = socketUrl ? io(socketUrl) : io();
     socketRef.current = socket;
     socket.on('online_count', (n: number) => setOnline(n));
     socket.on('matched', (d: { chatId: string; commonInterests: string[]; partnerKey: string }) => {

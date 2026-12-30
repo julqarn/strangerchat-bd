@@ -1,0 +1,19 @@
+# Render Blueprint — free web service running the Socket.IO server
+# (frontend stays on Vercel; see README "Split hosting").
+# Render dashboard: New -> Blueprint -> pick this repo, or create a
+# Web Service manually with the same build/start commands.
+services:
+  - type: web
+    name: strangerchat-bd
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Origins allowed to open socket connections (comma-separated).
+      - key: CORS_ORIGIN
+        value: https://strangerchat-bd-sigma.vercel.app,http://localhost:3000,http://127.0.0.1:3000
+      # PORT is provided by Render automatically; server.js binds it.

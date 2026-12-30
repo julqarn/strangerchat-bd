@@ -27,7 +27,12 @@ function chatId() {
 
 app.prepare().then(() => {
   const server = createServer((req, res) => handle(req, res, parse(req.url, true)));
-  const io = new Server(server, { cors: { origin: '*' } });
+  // CORS: split hosting — frontend on Vercel, this socket server on Render.
+  // Override/extend with CORS_ORIGIN (comma-separated) in the host's env vars.
+  const corsOrigins = (process.env.CORS_ORIGIN ||
+    'https://strangerchat-bd-sigma.vercel.app,http://localhost:3000,http://127.0.0.1:3000')
+    .split(',').map((s) => s.trim()).filter(Boolean);
+  const io = new Server(server, { cors: { origin: corsOrigins } });
 
   // socketId -> { clientId, region, interests:Set, blocked:Set, partner, chatId, queueSince, msgTimes:[] }
   const users = new Map();

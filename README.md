@@ -13,7 +13,25 @@ npm run build && npm start
 ## Hosting — important
 Realtime chat uses WebSockets, which need a **long-lived Node host**: Render, Railway, Fly.io, or a VPS.
 **Vercel serverless alone cannot hold Socket.IO connections**, so do not deploy only to Vercel and expect chat to work.
-Options: deploy the whole app (Next + server.js) to Render/Railway/VPS, or split later (frontend on Vercel + socket server elsewhere with CORS/URL config).
+
+### Split hosting (current setup): Vercel frontend + Render socket server
+Frontend is live on Vercel: https://strangerchat-bd-sigma.vercel.app
+The Socket.IO server (`server.js`) runs as a free Render web service from this same repo.
+
+1. **Render**: New → Blueprint → select this repo (`render.yaml` is included),
+   or New → Web Service with build `npm install && npm run build`, start `npm start`,
+   health check path `/`, plan **Free**. `server.js` binds `process.env.PORT` (Render sets it).
+   Note: the free plan sleeps after ~15 min idle; the first visitor then waits ~30–60s for wake-up.
+2. Copy the Render service URL, e.g. `https://strangerchat-bd.onrender.com`.
+3. **Vercel**: project `strangerchat-bd` → Settings → Environment Variables →
+   add `NEXT_PUBLIC_SOCKET_URL` = the Render URL (Production), then redeploy.
+   The frontend connects to that URL when set; unset = same-origin (local dev unchanged).
+4. **CORS**: the socket server only accepts connections from
+   `https://strangerchat-bd-sigma.vercel.app` and localhost by default.
+   Override with the `CORS_ORIGIN` env var on Render (comma-separated) if the frontend domain changes.
+
+Alternative: deploy the whole app (Next + server.js) to Render/Railway/VPS as one service —
+then no env vars are needed at all.
 
 ## Features
 - Landing with live online counter, dark/light theme, EN/Bangla toggle for main UI
