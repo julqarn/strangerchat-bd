@@ -19,7 +19,7 @@ Frontend is live on Vercel: https://strangerchat-bd-sigma.vercel.app
 The Socket.IO server (`server.js`) runs as a free Render web service from this same repo.
 
 1. **Render**: New → Blueprint → select this repo (`render.yaml` is included),
-   or New → Web Service with build `npm install && npm run build`, start `npm start`,
+   or New → Web Service with build `npm install --include=dev && npm run build`, start `npm start`,
    health check path `/`, plan **Free**. `server.js` binds `process.env.PORT` (Render sets it).
    Note: the free plan sleeps after ~15 min idle; the first visitor then waits ~30–60s for wake-up.
 2. Copy the Render service URL, e.g. `https://strangerchat-bd.onrender.com`.
